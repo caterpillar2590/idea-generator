@@ -16,7 +16,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: verdict
-          image: registry/verdict:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-verdict:1998e8d
           ports: [{ containerPort: 8000 }]
           env: [{ name: VERDICT_CONFIG, value: /config/verdict.json }]
           volumeMounts: [{ name: cfg, mountPath: /config, readOnly: true }]

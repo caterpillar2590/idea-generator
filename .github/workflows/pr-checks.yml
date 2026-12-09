@@ -38,6 +38,13 @@ jobs:
       - run: docker build -t ${{ matrix.service }}:${{ github.sha }} services/${{ matrix.service }}
       - uses: aquasecurity/trivy-action@0.24.0
         with: { image-ref: "${{ matrix.service }}:${{ github.sha }}", exit-code: "1", severity: "CRITICAL" }
+  eval-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t eval:${{ github.sha }} eval
+      - uses: aquasecurity/trivy-action@0.24.0
+        with: { image-ref: "eval:${{ github.sha }}", exit-code: "1", severity: "CRITICAL" }
   manifests:
     runs-on: ubuntu-latest
     steps:

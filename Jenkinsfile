@@ -3,6 +3,7 @@ pipeline {
   options { timestamps() }
   environment {
     TAG = "${env.GIT_COMMIT ? env.GIT_COMMIT.take(7) : 'dev'}"
+    REGISTRY = "docker.io/123ah"
   }
   stages {
     stage('Checkout') { steps { checkout scm } }
@@ -15,7 +16,12 @@ pipeline {
       }
     }
     stage('Push') {
-      steps { sh './scripts/push_images.sh $TAG' }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKERHUB_USER', passwordVariable: 'DOCKERHUB_TOKEN')]) {
+          sh 'printf "%s" "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin'
+          sh './scripts/push_images.sh "$TAG"'
+        }
+      }
     }
     stage('Deploy') {
       steps { sh './scripts/deploy.sh $TAG' }

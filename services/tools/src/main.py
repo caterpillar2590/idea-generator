@@ -13,7 +13,8 @@ from .fetcher import Fetcher
 
 
 def load_config(path: Optional[str] = None) -> Dict[str, Any]:
-    with open(path or os.environ.get("TOOLS_CONFIG", "config/tools.json")) as f:
+    config_path = path if path is not None else os.getenv("TOOLS_CONFIG") or "config/tools.json"
+    with open(config_path) as f:
         return json.load(f)
 
 

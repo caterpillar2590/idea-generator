@@ -9,8 +9,8 @@ with evidence. See the course description and guide for the full spec (modules M
 | M11 Verdict Engine (`services/verdict`) | done: gates, weights, confidence, sensitivity, challenge, what-if. 37 tests |
 | M2 Profile, Session, Cache (`services/store`) | done: Postgres schema + migrations, layered API, Redis cache. 42 tests on real Postgres/Redis |
 | M5 Tool Layer (`services/tools`) | done: allow-list, robots, rate limit, sanitiser, 3 connectors, run budget. 115 tests (HTTP mocked) |
-| Platform | manifests for M2/M5/M11 + Postgres + Redis + NetworkPolicy; PR workflow; **not yet run on a cluster or on GitHub** |
-| M1/M3/M6/M7/M8/M9/M10/M12/M13/M14 | implemented as deployable services with a working web UI, stateful orchestrator, seeded KB, model interface, tracing/replay and delivery manifests |
+| Platform | Public images are published to Docker Hub; main requires PR review and CI; Kubernetes deployment still requires a reachable cluster and secrets |
+| M1/M3/M6/M7/M8/M9/M10/M12/M13/M14 | service prototypes are present; the KB's 1,500 starter cards are synthetic examples, not collected source data; M10 is a deterministic fallback, not a trained model |
 
 ## Run locally
     cp .env.example .env
@@ -20,6 +20,8 @@ Open the web UI at http://localhost:8000.
 Service ports are: store :8002, tools :8005, verdict :8004, orchestrator :8001,
 knowledge base :8003, niches :8006, ideation :8007, scorer :8008,
 model server :8009, critic :8010 and AgenticOps :8011.
+Public image tags for the initial source snapshot use `1998e8d`, for example
+`123ah/idea-generator-gateway:1998e8d`.
 
 Tests (`store` needs Postgres and Redis; URLs are in `services/store/tests/conftest.py`):
 
@@ -32,14 +34,15 @@ Tests (`store` needs Postgres and Redis; URLs are in `services/store/tests/conft
     kubectl create secret generic idea-secrets -n idea-validator \
       --from-literal=POSTGRES_PASSWORD=... --from-literal=DATABASE_URL=postgresql://idea:...@postgres:5432/idea_validator \
       --from-literal=GITHUB_TOKEN= --from-literal=REDDIT_TOKEN=
-    kubectl create configmap verdict-config -n idea-validator --from-file=verdict.json=config/verdict.json
-    kubectl create configmap tools-config   -n idea-validator --from-file=tools.json=config/tools.json
-    # build, tag by commit SHA, push/load each image, put the tag in k8s/*.yaml, then:
-    kubectl apply -f k8s/postgres.yaml -f k8s/redis.yaml
-    kubectl apply -f k8s/store.yaml -f k8s/tools.yaml -f k8s/verdict.yaml
-    kubectl apply -f k8s/networkpolicy.yaml
+    $env:REGISTRY="docker.io/123ah"; ./scripts/deploy.sh 1998e8d
     ./scripts/test_networkpolicy.sh        # screenshot this: non-M5 pod blocked, M5 pod allowed
     kubectl rollout undo deploy/store -n idea-validator   # rollback demo
+
+Use a unique strong database password and matching `DATABASE_URL`; never use the
+example values in [docs/secrets.example.yaml](docs/secrets.example.yaml) for a shared cluster.
+The deployment script creates the ConfigMaps and applies the manifests. For future
+releases, build and push the matching image tags with `REGISTRY=docker.io/123ah
+./scripts/push_images.sh <commit-sha>`, then pass that exact tag to `deploy.sh`.
 
 ## Key behaviours
 - **M2** `PUT /users/{id}/profile` bumps `version` only on a real change. Cache keys contain idea, profile, rubric and config
