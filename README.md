@@ -29,6 +29,23 @@ Tests (`store` needs Postgres and Redis; URLs are in `services/store/tests/conft
     cd services/tools   && python -m pytest -q
     cd services/store   && python -m pytest -q
 
+## Jenkins CI/CD
+Run this `Jenkinsfile` from a Linux multibranch Pipeline job with the Pipeline,
+GitHub Branch Source, and Credentials Binding plugins enabled; configure a GitHub
+webhook for push and pull-request events. The agent needs Git, Python 3.12, Docker
+with the Compose plugin, `kubectl`, and permission to use the configured Kubernetes
+cluster. Configure these Jenkins credentials:
+
+- `dockerhub`: Docker Hub username and access token for publishing images.
+- `idea-validator-kubeconfig`: a secret-file credential containing the deployment kubeconfig.
+
+The pipeline runs lint, type checks, and tests for all services on branches and pull
+requests. Only `main` publishes commit-tagged images and deploys; daily scheduled
+builds run the evaluation job without republishing or redeploying. Ensure the Jenkins
+service account can deploy to the `idea-validator` namespace and the cluster already
+has the `idea-secrets` Secret. A missing credential, secret, or reachable cluster
+fails the corresponding stage explicitly.
+
 ## Deploy to Kubernetes (kind/minikube/k3d with a CNI that enforces NetworkPolicy, e.g. Calico)
     kubectl apply -f k8s/namespace.yaml
     kubectl create secret generic idea-secrets -n idea-validator \
