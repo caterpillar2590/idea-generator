@@ -1,0 +1,18 @@
+{
+  "version": "m5-config@v1",
+  "domains": {
+    "hacker-news.firebaseio.com": {"rate_per_sec": 5,   "burst": 5, "cache_ttl": 600, "api": true},
+    "api.github.com":             {"rate_per_sec": 0.5, "burst": 3, "cache_ttl": 900, "api": true},
+    "oauth.reddit.com":           {"rate_per_sec": 1,   "burst": 2, "cache_ttl": 900, "api": true}
+  },
+  "default_domain": {"rate_per_sec": 0.2, "burst": 1, "cache_ttl": 3600, "api": false},
+  "max_wait_seconds": 5,
+  "timeout_seconds": 10,
+  "retries": 2,
+  "backoff_seconds": 0.5,
+  "max_redirects": 3,
+  "max_response_bytes": 2000000,
+  "max_chars": 20000,
+  "run_page_budget": 200,
+  "robots_ttl_seconds": 3600
+}

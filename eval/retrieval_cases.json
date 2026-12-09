@@ -1,0 +1,22 @@
+[
+  {"query": "slow export developer tool", "expected_card": "card_export"},
+  {"query": "student scheduling app", "expected_card": "card_schedule"},
+  {"query": "privacy focused team chat", "expected_card": "card_chat"},
+  {"query": "invoice automation for freelancers", "expected_card": "card_invoice"},
+  {"query": "battery health monitoring", "expected_card": "card_battery"},
+  {"query": "research paper summariser", "expected_card": "card_papers"},
+  {"query": "campus lost and found", "expected_card": "card_lostfound"},
+  {"query": "developer API documentation search", "expected_card": "card_apidocs"},
+  {"query": "meal planning for students", "expected_card": "card_meals"},
+  {"query": "small team expense tracking", "expected_card": "card_expenses"},
+  {"query": "study group matchmaking", "expected_card": "card_study"},
+  {"query": "local repair marketplace", "expected_card": "card_repair"},
+  {"query": "intermittent CI failure diagnosis", "expected_card": "card_ci"},
+  {"query": "lecture note transcription", "expected_card": "card_lecture"},
+  {"query": "event volunteer coordination", "expected_card": "card_volunteer"},
+  {"query": "lab equipment reservation", "expected_card": "card_lab"},
+  {"query": "project deadline risk alerts", "expected_card": "card_deadlines"},
+  {"query": "accessible travel planning", "expected_card": "card_travel"},
+  {"query": "code review context assistant", "expected_card": "card_review"},
+  {"query": "energy usage alerts for homes", "expected_card": "card_energy"}
+]

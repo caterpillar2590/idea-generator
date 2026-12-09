@@ -1,0 +1,35 @@
+# ConfigMap is created from the single source of truth:
+#   kubectl create configmap verdict-config -n idea-validator \
+#     --from-file=verdict.json=config/verdict.json --dry-run=client -o yaml | kubectl apply -f -
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: verdict, namespace: idea-validator }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector: { matchLabels: { app: verdict } }
+  template:
+    metadata: { labels: { app: verdict } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: verdict
+          image: registry/verdict:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          env: [{ name: VERDICT_CONFIG, value: /config/verdict.json }]
+          volumeMounts: [{ name: cfg, mountPath: /config, readOnly: true }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+          resources:   # starting values: replace with `kubectl top` measurements
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+      volumes: [{ name: cfg, configMap: { name: verdict-config } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: verdict, namespace: idea-validator }
+spec:
+  selector: { app: verdict }
+  ports: [{ port: 80, targetPort: 8000 }]

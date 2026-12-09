@@ -1,0 +1,47 @@
+name: pr-checks
+on: pull_request
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [gateway, orchestrator, store, tools, kb, niches, ideation, scorer, model-server, verdict, critic, agentops]
+    services:
+      postgres:
+        image: postgres:16.4
+        env: { POSTGRES_USER: idea, POSTGRES_PASSWORD: idea, POSTGRES_DB: idea_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U idea" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7.4
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r services/${{ matrix.service }}/requirements-dev.txt ruff mypy
+      - run: ruff check services/${{ matrix.service }}
+      - run: cd services/${{ matrix.service }} && mypy src --ignore-missing-imports
+      - run: cd services/${{ matrix.service }} && python -m pytest -q
+        env:
+          VERDICT_CONFIG: ../../config/verdict.json
+  docker:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [gateway, orchestrator, store, tools, kb, niches, ideation, scorer, model-server, verdict, critic, agentops]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ${{ matrix.service }}:${{ github.sha }} services/${{ matrix.service }}
+      - uses: aquasecurity/trivy-action@0.24.0
+        with: { image-ref: "${{ matrix.service }}:${{ github.sha }}", exit-code: "1", severity: "CRITICAL" }
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          ./kubeconform -strict -summary k8s/

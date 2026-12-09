@@ -1,0 +1,14 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: evaluation
+  namespace: idea-validator
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: evaluation
+          image: registry/verdict:REPLACE_WITH_COMMIT_SHA
+          command: ["python", "-m", "pytest", "-q", "tests"]

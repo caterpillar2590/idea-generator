@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: store, namespace: idea-validator }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector: { matchLabels: { app: store } }
+  template:
+    metadata: { labels: { app: store } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      initContainers:
+        - name: migrate          # forward-only migrations; the advisory lock makes two pods safe
+          image: registry/store:REPLACE_WITH_COMMIT_SHA
+          command: ["python", "-m", "src.migrate"]
+          env:
+            - { name: DATABASE_URL, valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL } } }
+      containers:
+        - name: store
+          image: registry/store:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: DATABASE_URL, valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL } } }
+            - { name: REDIS_URL, value: "redis://redis:6379/0" }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 10 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: store, namespace: idea-validator }
+spec:
+  selector: { app: store }
+  ports: [{ port: 80, targetPort: 8000 }]

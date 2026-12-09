@@ -1,0 +1,79 @@
+# Development only. The deployment target is Kubernetes (k8s/).
+services:
+  postgres:
+    image: postgres:16.4
+    environment:
+      POSTGRES_USER: idea
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: idea_validator
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U idea -d idea_validator"], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7.4
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10 }
+  migrate:
+    build: ./services/store
+    command: ["python", "-m", "src.migrate"]
+    environment: { DATABASE_URL: "postgresql://idea:${POSTGRES_PASSWORD:-change-me}@postgres:5432/idea_validator" }
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: "no"
+  store:                       # M2
+    build: ./services/store
+    environment:
+      DATABASE_URL: "postgresql://idea:${POSTGRES_PASSWORD:-change-me}@postgres:5432/idea_validator"
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    ports: ["8002:8000"]
+  tools:                       # M5
+    build: ./services/tools
+    environment:
+      TOOLS_CONFIG: /config/tools.json
+      REDIS_URL: redis://redis:6379/1
+      USER_AGENT: "IdeaGeneratorBot/0.1 (student project; contact: CHANGE-ME@example.com)"
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      REDDIT_TOKEN: ${REDDIT_TOKEN:-}
+    volumes: ["./config:/config:ro"]
+    depends_on: { redis: { condition: service_healthy } }
+    ports: ["8005:8000"]
+  verdict:                     # M11
+    build: ./services/verdict
+    environment: { VERDICT_CONFIG: /config/verdict.json }
+    volumes: ["./config:/config:ro"]
+    ports: ["8004:8000"]
+  gateway:
+    build: ./services/gateway
+    environment:
+      STORE_URL: http://store:8000
+      VERDICT_URL: http://verdict:8000
+    depends_on: [store, verdict]
+    ports: ["8000:8000"]
+  orchestrator:
+    build: ./services/orchestrator
+    ports: ["8001:8000"]
+  kb:
+    build: ./services/kb
+    ports: ["8003:8000"]
+  niches:
+    build: ./services/niches
+    ports: ["8006:8000"]
+  ideation:
+    build: ./services/ideation
+    ports: ["8007:8000"]
+  scorer:
+    build: ./services/scorer
+    ports: ["8008:8000"]
+  model-server:
+    build: ./services/model-server
+    ports: ["8009:8000"]
+  critic:
+    build: ./services/critic
+    ports: ["8010:8000"]
+  agentops:
+    build: ./services/agentops
+    ports: ["8011:8000"]
+volumes:
+  pgdata:

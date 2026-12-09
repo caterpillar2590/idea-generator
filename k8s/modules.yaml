@@ -1,0 +1,218 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: gateway, namespace: idea-validator }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: gateway } }
+  template:
+    metadata: { labels: { app: gateway } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: gateway
+          image: registry/gateway:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+          env:
+            - { name: STORE_URL, value: "http://store" }
+            - { name: VERDICT_URL, value: "http://verdict" }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: gateway, namespace: idea-validator }
+spec:
+  selector: { app: gateway }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: kb, namespace: idea-validator }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: kb } }
+  template:
+    metadata: { labels: { app: kb } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: kb
+          image: registry/kb:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: kb, namespace: idea-validator }
+spec:
+  selector: { app: kb }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: orchestrator, namespace: idea-validator }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: orchestrator } }
+  template:
+    metadata: { labels: { app: orchestrator } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: orchestrator
+          image: registry/orchestrator:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: orchestrator, namespace: idea-validator }
+spec:
+  selector: { app: orchestrator }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: niches, namespace: idea-validator }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: niches } }
+  template:
+    metadata: { labels: { app: niches } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: niches
+          image: registry/niches:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: niches, namespace: idea-validator }
+spec:
+  selector: { app: niches }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ideation, namespace: idea-validator }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: ideation } }
+  template:
+    metadata: { labels: { app: ideation } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: ideation
+          image: registry/ideation:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ideation, namespace: idea-validator }
+spec:
+  selector: { app: ideation }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: scorer, namespace: idea-validator }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: scorer } }
+  template:
+    metadata: { labels: { app: scorer } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: scorer
+          image: registry/scorer:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: scorer, namespace: idea-validator }
+spec:
+  selector: { app: scorer }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: model-server, namespace: idea-validator }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: model-server } }
+  template:
+    metadata: { labels: { app: model-server } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: model-server
+          image: registry/model-server:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: model-server, namespace: idea-validator }
+spec:
+  selector: { app: model-server }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: critic, namespace: idea-validator }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: critic } }
+  template:
+    metadata: { labels: { app: critic } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: critic
+          image: registry/critic:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: critic, namespace: idea-validator }
+spec:
+  selector: { app: critic }
+  ports: [{ port: 80, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: agentops, namespace: idea-validator }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: agentops } }
+  template:
+    metadata: { labels: { app: agentops } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: agentops
+          image: registry/agentops:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 } }
+          livenessProbe: { httpGet: { path: /health, port: 8000 } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: agentops, namespace: idea-validator }
+spec:
+  selector: { app: agentops }
+  ports: [{ port: 80, targetPort: 8000 }]

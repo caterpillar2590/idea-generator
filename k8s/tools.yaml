@@ -1,0 +1,40 @@
+# ConfigMap from the single source of truth:
+#   kubectl create configmap tools-config -n idea-validator --from-file=tools.json=config/tools.json
+# One replica on purpose: rate-limit buckets and run budgets are per pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: tools, namespace: idea-validator }
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector: { matchLabels: { app: tools } }
+  template:
+    metadata: { labels: { app: tools } }   # the label the NetworkPolicy uses: only app=tools reaches the internet
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: tools
+          image: registry/tools:REPLACE_WITH_COMMIT_SHA
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: TOOLS_CONFIG, value: /config/tools.json }
+            - { name: REDIS_URL, value: "redis://redis:6379/1" }
+            - { name: USER_AGENT, value: "IdeaGeneratorBot/0.1 (student project; contact: CHANGE-ME@example.com)" }
+            - { name: GITHUB_TOKEN, valueFrom: { secretKeyRef: { name: idea-secrets, key: GITHUB_TOKEN, optional: true } } }
+            - { name: REDDIT_TOKEN, valueFrom: { secretKeyRef: { name: idea-secrets, key: REDDIT_TOKEN, optional: true } } }
+          volumeMounts: [{ name: cfg, mountPath: /config, readOnly: true }]
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 10 }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+      volumes: [{ name: cfg, configMap: { name: tools-config } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: tools, namespace: idea-validator }
+spec:
+  selector: { app: tools }
+  ports: [{ port: 80, targetPort: 8000 }]

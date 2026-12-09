@@ -1,0 +1,8 @@
+line-length = 140
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W"]   # real errors (undefined names, unused imports/variables) and whitespace/length
+
+[lint.per-file-ignores]
+"services/tools/src/sanitiser.py" = ["E501"]   # the injection-pattern table is long regexes on purpose
