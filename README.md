@@ -37,8 +37,12 @@ for push and pull-request events. The configured Windows agent needs Git for Win
 plugin, and `kubectl`. Python checks run in a Python 3.12 container, and Docker must
 be able to reach local Compose services through `host.docker.internal`. For
 production, use a dedicated agent rather than building on the Jenkins controller.
+Service checks run in three concurrent batches to limit memory use on smaller agents.
 Configure these Jenkins credentials:
 
+- `github-api-token`: GitHub username/password credential used by Branch Source.
+  The token needs repository contents and pull requests read access, plus commit
+  statuses read/write access so Jenkins can report build results to GitHub.
 - `dockerhub`: Docker Hub username and access token for publishing images.
 - `idea-validator-kubeconfig`: a secret-file credential containing the deployment kubeconfig.
 

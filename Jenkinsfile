@@ -49,29 +49,35 @@ pipeline {
       }
     }
     stage('Test services') {
-      matrix {
-        axes {
-          axis {
-            name 'SERVICE'
-            values 'gateway', 'orchestrator', 'store', 'tools', 'kb', 'niches',
-              'ideation', 'scorer', 'model-server', 'verdict', 'critic', 'agentops'
-          }
-        }
-        stages {
-          stage('Lint, type-check, and test') {
-            steps {
-              bat '''
-                @echo off
-                docker run --rm ^
-                  -e "TEST_DATABASE_URL=%TEST_DATABASE_URL%" ^
-                  -e "TEST_REDIS_URL=%TEST_REDIS_URL%" ^
-                  -e "VERDICT_CONFIG=/workspace/config/verdict.json" ^
-                  -v "%WORKSPACE%:/workspace" -w /workspace ^
-                  python:3.12-slim sh -c "pip install -r services/%SERVICE%/requirements-dev.txt ruff mypy && ruff check services/%SERVICE% && cd services/%SERVICE% && mypy src --ignore-missing-imports && python -m pytest -q"
-                if errorlevel 1 exit /b 1
-              '''
+      steps {
+        script {
+          def serviceGroups = [
+            'Batch 1': ['gateway', 'orchestrator', 'store', 'tools'],
+            'Batch 2': ['kb', 'niches', 'ideation', 'scorer'],
+            'Batch 3': ['model-server', 'verdict', 'critic', 'agentops']
+          ]
+          def branches = [:]
+          serviceGroups.each { batchName, services ->
+            def groupName = batchName
+            def groupServices = services
+            branches[groupName] = {
+              groupServices.each { service ->
+                withEnv(["SERVICE=${service}"]) {
+                  bat '''
+                    @echo off
+                    docker run --rm ^
+                      -e "TEST_DATABASE_URL=%TEST_DATABASE_URL%" ^
+                      -e "TEST_REDIS_URL=%TEST_REDIS_URL%" ^
+                      -e "VERDICT_CONFIG=/workspace/config/verdict.json" ^
+                      -v "%WORKSPACE%:/workspace" -w /workspace ^
+                      python:3.12-slim sh -c "pip install -r services/%SERVICE%/requirements-dev.txt ruff mypy && ruff check services/%SERVICE% && cd services/%SERVICE% && mypy src --ignore-missing-imports && python -m pytest -q"
+                    if errorlevel 1 exit /b 1
+                  '''
+                }
+              }
             }
           }
+          parallel branches
         }
       }
     }
