@@ -3,69 +3,883 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Idea Generator</title>
+  <meta name="theme-color" content="#17221e">
+  <title>Idea Generator | Project workspace</title>
   <style>
-    :root { color-scheme: dark; --ink:#edf2ff; --muted:#9ca8bd; --panel:#111827; --accent:#7c9cff; --green:#4ade80; --orange:#fb923c; }
-    * { box-sizing:border-box; } body { margin:0; font:14px/1.45 system-ui,sans-serif; background:#080c14; color:var(--ink); }
-    header { height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 28px; border-bottom:1px solid #263043; }
-    .brand { font-size:18px; font-weight:750; } .dot { color:var(--accent); }
-    main { max-width:1100px; margin:auto; padding:28px; } .grid { display:grid; grid-template-columns:260px 1fr; gap:20px; }
-    .panel { background:var(--panel); border:1px solid #263043; border-radius:14px; padding:18px; }
-    label { display:block; color:var(--muted); margin:12px 0 6px; }     input,select,textarea { width:100%; border:1px solid #334155; background:#0b1220; color:var(--ink); border-radius:8px; padding:10px; }
-    button { border:0; border-radius:8px; padding:10px 14px; background:var(--accent); color:#07101f; font-weight:700; cursor:pointer; }
-    button.secondary { background:#263043; color:var(--ink); } button:disabled { opacity:.5; }
-    .tabs { display:flex; gap:8px; margin-bottom:16px; } .tab { background:#1b2535; color:var(--ink); }
-    .hidden { display:none; } .run { padding:14px 0; border-bottom:1px solid #263043; } .badge { display:inline-block; border-radius:999px; padding:3px 8px; font-size12px; background:#263043; }
-    .go { background:#153d29; color:var(--green); } .pivot { background:#4a3218; color:var(--orange); }
-    .steps { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; } .step { font-size12px; border:1px solid #334155; border-radius:999px; padding5px 9px; }
-    pre { white-space:pre-wrap; color:#cbd5e1; } .muted { color:var(--muted); }
+    :root {
+      color-scheme: light;
+      --canvas: #f5f4ef;
+      --paper: #fffefa;
+      --ink: #202b26;
+      --muted: #78817b;
+      --line: #e7e8df;
+      --forest: #17221e;
+      --forest-soft: #26342d;
+      --lime: #d7f06a;
+      --violet: #7763d8;
+      --violet-soft: #f0edff;
+      --green: #27794f;
+      --green-soft: #e6f4ea;
+      --amber: #9a6416;
+      --amber-soft: #fff2d6;
+      --red: #a3413b;
+      --red-soft: #fae9e5;
+      --shadow: 0 16px 42px rgba(32, 43, 38, .06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(119, 99, 216, .28);
+      outline-offset: 2px;
+    }
+    .app-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh;
+      padding: 26px 18px 18px; background: var(--forest); color: #f3f5ed;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; margin: 0 8px 40px; }
+    .brand-mark {
+      display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px;
+      background: var(--lime); color: var(--forest); font-size: 21px; font-weight: 900;
+    }
+    .brand-name { font-size: 16px; font-weight: 760; letter-spacing: -.04em; }
+    .brand-name span { display: block; margin-top: 2px; color: #aab8ad; font-size: 10px; font-weight: 500; letter-spacing: .11em; text-transform: uppercase; }
+    .nav-label { margin: 0 10px 10px; color: #899a8e; font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-button {
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px;
+      border: 0; border-radius: 10px; background: transparent; color: #b7c1b9;
+      font-size: 13px; font-weight: 620; text-align: left; transition: background .18s, color .18s;
+    }
+    .nav-button:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-button[aria-current="page"] { background: #2a3931; color: #fff; }
+    .nav-icon { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 7px; color: var(--lime); font-size: 12px; font-weight: 800; }
+    .sidebar-bottom { margin-top: auto; padding: 14px 8px 4px; border-top: 1px solid rgba(255,255,255,.1); }
+    .mini-profile { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #34483c; color: var(--lime); font-size: 12px; font-weight: 800; }
+    .mini-profile-text { min-width: 0; }
+    .mini-profile-name { overflow: hidden; color: #edf2e8; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-profile-caption { margin-top: 2px; color: #97a69b; font-size: 10px; }
+
+    .app-main { min-width: 0; }
+    .topbar {
+      position: sticky; z-index: 3; top: 0; display: flex; align-items: center; justify-content: space-between;
+      min-height: 72px; padding: 0 38px; border-bottom: 1px solid var(--line);
+      background: rgba(255,254,250,.91); backdrop-filter: blur(16px);
+    }
+    .topbar-title { font-size: 13px; font-weight: 670; }
+    .topbar-subtitle { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .connection { display: flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .connection-dot { width: 7px; height: 7px; border-radius: 50%; background: #c3c9c4; }
+    .connection.is-ready .connection-dot { background: #35a46b; box-shadow: 0 0 0 3px #e2f2e7; }
+    .connection.is-warning .connection-dot { background: #de9d35; box-shadow: 0 0 0 3px #fff3dd; }
+    .content { width: min(1200px, 100%); margin: 0 auto; padding: 32px 38px 56px; }
+    .screen { display: none; }
+    .screen.is-active { display: block; animation: appear .24s ease-out; }
+    @keyframes appear { from { opacity: .6; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .page-heading { margin: 0 0 5px; font-size: 24px; letter-spacing: -.045em; }
+    .page-intro { margin: 0 0 24px; color: var(--muted); font-size: 13px; }
+    .hero {
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      min-height: 220px; margin-bottom: 23px; padding: 34px 38px; border-radius: 22px;
+      background: radial-gradient(circle at 87% 35%, rgba(215,240,106,.2), transparent 22%), linear-gradient(120deg, #1d2b24, #283a30);
+      color: #f4f6ed; box-shadow: var(--shadow);
+    }
+    .hero-copy { position: relative; z-index: 1; max-width: 570px; }
+    .eyebrow { color: #c2d79c; font-size: 10px; font-weight: 780; letter-spacing: .16em; text-transform: uppercase; }
+    .hero h1 { margin: 11px 0 9px; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.055em; line-height: 1.08; }
+    .hero p { max-width: 480px; margin: 0; color: #c1ccc3; font-size: 13px; line-height: 1.7; }
+    .hero-art { position: absolute; right: 46px; display: grid; width: 152px; height: 152px; place-items: center; border: 1px solid rgba(215,240,106,.2); border-radius: 50%; transform: rotate(-15deg); }
+    .hero-art::before, .hero-art::after { position: absolute; width: 94px; height: 94px; border: 1px solid rgba(215,240,106,.35); border-radius: 50%; content: ""; }
+    .hero-art::after { width: 38px; height: 38px; background: var(--lime); box-shadow: 0 0 48px rgba(215,240,106,.35); }
+    .hero-art span { position: absolute; top: 16px; right: 18px; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 15px;
+      border: 1px solid transparent; border-radius: 10px; background: var(--forest); color: #fff;
+      font-size: 12px; font-weight: 720; transition: transform .16s, background .16s;
+    }
+    .button:hover { transform: translateY(-1px); background: #2a3931; }
+    .button:disabled { cursor: wait; opacity: .55; transform: none; }
+    .button-primary { background: var(--lime); color: var(--forest); }
+    .button-primary:hover { background: #e1f68b; }
+    .button-light { border-color: #e4e6dc; background: #fff; color: var(--ink); }
+    .button-light:hover { background: #f7f7f1; }
+    .button-small { min-height: 33px; padding: 0 11px; font-size: 11px; }
+    .grid { display: grid; gap: 16px; }
+    .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 18px; }
+    .metric-card, .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: 0 5px 20px rgba(32,43,38,.025); }
+    .metric-card { padding: 18px 20px; }
+    .metric-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .metric-value { margin-top: 9px; font-size: 27px; font-weight: 760; letter-spacing: -.05em; }
+    .metric-hint { margin-top: 3px; color: #929a93; font-size: 10px; }
+    .overview-grid { grid-template-columns: minmax(0, 1.4fr) minmax(260px, .8fr); }
+    .panel { padding: 21px; }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .panel-title { margin: 0; font-size: 14px; font-weight: 740; letter-spacing: -.02em; }
+    .panel-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .text-link { padding: 4px; border: 0; background: transparent; color: var(--violet); font-size: 11px; font-weight: 700; }
+    .empty-state { padding: 28px 14px; border: 1px dashed #dfe3d9; border-radius: 12px; color: var(--muted); font-size: 12px; text-align: center; }
+    .workflow-list { display: grid; gap: 14px; }
+    .workflow-step { display: grid; grid-template-columns: 30px 1fr; gap: 11px; align-items: start; }
+    .workflow-number { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 9px; background: var(--violet-soft); color: var(--violet); font-size: 10px; font-weight: 800; }
+    .workflow-title { margin: 1px 0 4px; font-size: 12px; font-weight: 700; }
+    .workflow-copy { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+
+    .two-column { grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr); align-items: start; }
+    .form-grid { display: grid; gap: 14px; }
+    .field { display: grid; min-width: 0; gap: 6px; }
+    .field label { color: #505a53; font-size: 11px; font-weight: 680; }
+    .field-hint { color: #929a93; font-size: 10px; }
+    .control {
+      width: 100%; min-width: 0; max-width: 100%; min-height: 40px; padding: 10px 11px; border: 1px solid #dfe3da; border-radius: 9px;
+      background: #fff; color: var(--ink); font-size: 12px; transition: border-color .16s, box-shadow .16s;
+    }
+    .control:focus { border-color: #a99ce8; box-shadow: 0 0 0 3px rgba(119,99,216,.1); outline: none; }
+    textarea.control { min-height: 145px; resize: vertical; line-height: 1.55; }
+    .inline-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-actions { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+    .form-feedback { min-height: 18px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .form-feedback.is-error { color: var(--red); }
+    .form-feedback.is-success { color: var(--green); }
+    .run-card { min-height: 190px; }
+    .run-placeholder { display: grid; min-height: 145px; place-items: center; border: 1px dashed #dfe3d9; border-radius: 12px; color: var(--muted); font-size: 12px; text-align: center; }
+    .run-result { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fafaf6; }
+    .run-result-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .run-id { overflow: hidden; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; text-overflow: ellipsis; }
+    .run-note { margin: 12px 0 0; color: #727c75; font-size: 11px; line-height: 1.6; }
+    .pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; background: #edf0ec; color: #637067; font-size: 10px; font-weight: 760; }
+    .pill-go { background: var(--green-soft); color: var(--green); }
+    .pill-pivot, .pill-pending, .pill-running { background: var(--amber-soft); color: var(--amber); }
+    .pill-no-go, .pill-failed, .pill-stopped { background: var(--red-soft); color: var(--red); }
+    .pill-evidence { background: var(--violet-soft); color: #5c4db0; }
+
+    .library-tools { display: grid; grid-template-columns: minmax(180px, 1fr) 190px; gap: 10px; margin-bottom: 15px; }
+    .idea-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .idea-card { display: flex; min-width: 0; flex-direction: column; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .idea-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .idea-title { overflow: hidden; margin: 0; font-size: 13px; font-weight: 740; letter-spacing: -.02em; text-overflow: ellipsis; }
+    .idea-meta { margin: 7px 0 13px; color: var(--muted); font-size: 10px; }
+    .idea-score { margin-top: auto; color: #657069; font-size: 11px; }
+    .idea-card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .compare-panel { margin-top: 18px; }
+    .compare-controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+    .compare-results { overflow-x: auto; margin-top: 16px; }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+    .compare-table th, .compare-table td { padding: 10px; border-bottom: 1px solid var(--line); }
+    .compare-table th { color: var(--muted); font-size: 10px; font-weight: 700; }
+    .compare-table td:not(:first-child) { text-align: center; }
+    .compare-note { margin: 12px 0 0; color: var(--muted); font-size: 10px; }
+    .profile-note { padding: 12px 14px; border-radius: 10px; background: #f4f1ff; color: #6558a8; font-size: 11px; line-height: 1.55; }
+    .toast { position: fixed; z-index: 10; right: 24px; bottom: 24px; max-width: min(420px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 11px; background: var(--forest); color: #fff; box-shadow: var(--shadow); font-size: 12px; }
+    .toast[hidden] { display: none; }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; min-width: 0; height: auto; padding: 14px 18px; }
+      .brand { margin: 0 4px 14px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav-list { display: flex; width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; gap: 4px; }
+      .nav-button { width: auto; flex: 0 0 auto; }
+      .content { padding: 26px 24px 44px; }
+      .topbar { padding: 0 24px; }
+    }
+    @media (max-width: 680px) {
+      .topbar { min-height: 62px; padding: 0 17px; }
+      .content { padding: 20px 16px 36px; }
+      .hero { min-height: 205px; padding: 25px 22px; }
+      .hero-art { right: -42px; opacity: .55; }
+      .hero-copy { max-width: 100%; }
+      .hero p { max-width: 340px; }
+      .metric-grid { grid-template-columns: 1fr; gap: 9px; }
+      .metric-card { padding: 14px 16px; }
+      .metric-value { margin-top: 4px; font-size: 23px; }
+      .overview-grid, .two-column { grid-template-columns: 1fr; }
+      .idea-list { grid-template-columns: 1fr; }
+      .library-tools, .compare-controls { grid-template-columns: 1fr; }
+      .inline-fields { gap: 9px; }
+    }
+    @media (max-width: 420px) {
+      .inline-fields { grid-template-columns: 1fr; }
+      .connection { padding: 6px 8px; font-size: 10px; }
+      .topbar { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-<header><div class="brand">Idea<span class="dot">.</span>Generator</div><span id="status" class="badge">Checking...</span></header>
-<main>
-  <div class="tabs"><button class="tab" data-tab="profile">Profile</button><button class="tab" data-tab="discover">Discover</button><button class="tab" data-tab="validate">Validate</button><button class="tab" data-tab="history">History</button></div>
-  <section id="profile" class="view grid">
-    <div class="panel"><h2>Student profile</h2><div id="account"></div></div>
-    <div class="panel">
-      <label>Email</label><input id="email" value="student@example.com">
-      <label>Skills</label><input id="skills" value="python, react">
-      <label>Hours per week</label><input id="hours" type="number" value="10">
-      <label>Weeks available</label><input id="weeks" type="number" value="12">
-      <label>Team size</label><input id="team" type="number" value="2">
-      <label>Compute</label><select id="compute"><option>laptop</option><option>free_gpu</option><option>paid</option></select>
-      <label>Goal</label><select id="goal"><option>startup</option><option>portfolio</option><option>course_project</option></select>
-      <label>Interests</label><input id="interests" value="education, developer-tools">
-      <p><button id="saveProfile">Save profile</button></p>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">i</div>
+        <div class="brand-name">Idea Generator<span>Project workspace</span></div>
+      </div>
+      <p class="nav-label">Workspace</p>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-button" type="button" data-view="overview" aria-current="page"><span class="nav-icon" aria-hidden="true">01</span>Overview</button>
+        <button class="nav-button" type="button" data-view="discover"><span class="nav-icon" aria-hidden="true">02</span>Discover</button>
+        <button class="nav-button" type="button" data-view="validate"><span class="nav-icon" aria-hidden="true">03</span>Validate</button>
+        <button class="nav-button" type="button" data-view="library"><span class="nav-icon" aria-hidden="true">04</span>Idea library</button>
+        <button class="nav-button" type="button" data-view="profile"><span class="nav-icon" aria-hidden="true">05</span>Profile</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mini-profile">
+          <div class="avatar" id="avatar">IG</div>
+          <div class="mini-profile-text">
+            <div class="mini-profile-name" id="sidebarEmail">Demo workspace</div>
+            <div class="mini-profile-caption">Your project compass</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div>
+          <div class="topbar-title">Your project workspace</div>
+          <div class="topbar-subtitle">A clearer path from curiosity to evidence</div>
+        </div>
+        <div class="connection" id="connection" role="status" aria-live="polite">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span id="connectionText">Checking services</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="screen is-active" data-screen="overview">
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="eyebrow">Make your next project count</div>
+              <h1>Good ideas start with better questions.</h1>
+              <p>Explore a space you care about, shape a practical idea, and keep your evidence and decisions together.</p>
+              <div class="form-actions" style="margin-top:20px">
+                <button class="button button-primary" type="button" data-go="discover">Explore an idea <span aria-hidden="true">→</span></button>
+                <button class="button button-light" type="button" data-go="profile">Set up profile</button>
+              </div>
+            </div>
+            <div class="hero-art" aria-hidden="true"><span></span></div>
+          </div>
+
+          <div class="grid metric-grid" aria-label="Workspace summary">
+            <article class="metric-card"><div class="metric-label">Ideas in your library</div><div class="metric-value" id="metricIdeas">—</div><div class="metric-hint">Saved project concepts</div></article>
+            <article class="metric-card"><div class="metric-label">Promising signals</div><div class="metric-value" id="metricGo">—</div><div class="metric-hint">Ideas with a GO verdict</div></article>
+            <article class="metric-card"><div class="metric-label">Still exploring</div><div class="metric-value" id="metricOpen">—</div><div class="metric-hint">Ideas without a recorded verdict</div></article>
+          </div>
+
+          <div class="grid overview-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <div><h2 class="panel-title">Recently saved</h2><p class="panel-subtitle">Your latest ideas, ready for another pass.</p></div>
+                <button class="text-link" type="button" data-go="library">Open library →</button>
+              </div>
+              <div id="recentIdeas" class="grid"><div class="empty-state">Set up your profile to start building an idea library.</div></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><div><h2 class="panel-title">A simple workflow</h2><p class="panel-subtitle">Move from a hunch to a useful decision.</p></div></div>
+              <div class="workflow-list">
+                <div class="workflow-step"><span class="workflow-number">01</span><div><h3 class="workflow-title">Set your constraints</h3><p class="workflow-copy">Add your skills, time, team size, and goals so ideas fit your reality.</p></div></div>
+                <div class="workflow-step"><span class="workflow-number">02</span><div><h3 class="workflow-title">Capture and refine</h3><p class="workflow-copy">Save ideas and create numbered versions as your thinking improves.</p></div></div>
+                <div class="workflow-step"><span class="workflow-number">03</span><div><h3 class="workflow-title">Compare the evidence</h3><p class="workflow-copy">Review stored verdicts side by side before choosing what to build.</p></div></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="discover" hidden>
+          <h1 class="page-heading">Discover</h1>
+          <p class="page-intro">Turn an interest into a focused discovery run.</p>
+          <div class="grid two-column">
+            <section class="panel">
+              <div class="panel-heading"><div><h2 class="panel-title">Choose a direction</h2><p class="panel-subtitle">Start with a topic you would enjoy exploring.</p></div></div>
+              <form id="discoverForm" class="form-grid">
+                <div class="field"><label for="niche">Topic or niche</label><input class="control" id="niche" name="niche" value="developer tools" required maxlength="160" placeholder="e.g. sustainable campus life"></div>
+                  <div class="field"><label for="discoverContext">What makes it interesting?</label><textarea class="control" id="discoverContext" name="context" rows="4" maxlength="1200" placeholder="Optional context: a problem you noticed, an audience, or a trend."></textarea><span class="field-hint">Your brief is saved to the idea library and linked to this run. The current discovery API tracks run status but does not return generated suggestions yet.</span></div>
+                <div class="form-actions"><button class="button" id="discoverButton" type="submit">Start discovery run <span aria-hidden="true">→</span></button></div>
+                <p class="form-feedback" id="discoverFeedback" role="status"></p>
+              </form>
+            </section>
+            <section class="panel run-card">
+              <div class="panel-heading"><div><h2 class="panel-title">Latest discovery run</h2><p class="panel-subtitle">Track the run record returned by the service.</p></div></div>
+              <div id="discoverRun" class="run-placeholder">No discovery run yet.<br>Choose a topic to get started.</div>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="validate" hidden>
+          <h1 class="page-heading">Shape and validate</h1>
+          <p class="page-intro">Save a concept or create a new version, then queue a validation run.</p>
+          <div class="grid two-column">
+            <section class="panel">
+              <div class="panel-heading"><div><h2 class="panel-title" id="ideaFormTitle">A new idea</h2><p class="panel-subtitle" id="ideaVersionLabel">Your idea is saved to this workspace.</p></div></div>
+              <form id="validateForm" class="form-grid">
+                <div class="field"><label for="ideaTitle">Idea title</label><input class="control" id="ideaTitle" name="title" required maxlength="200" placeholder="A short, memorable name"></div>
+                <div class="field"><label for="ideaText">Describe the idea</label><textarea class="control" id="ideaText" name="text" required maxlength="20000" rows="7" placeholder="Who is it for, what problem does it solve, and how might it work?"></textarea><span class="field-hint"><span id="ideaCharCount">0</span> / 20,000 characters</span></div>
+                <div class="form-actions"><button class="button" id="validateButton" type="submit">Save &amp; queue validation</button><button class="button button-light" id="newIdeaButton" type="button">Start fresh</button></div>
+                <p class="form-feedback" id="validateFeedback" role="status"></p>
+              </form>
+            </section>
+            <section class="panel run-card">
+              <div class="panel-heading"><div><h2 class="panel-title">Validation run</h2><p class="panel-subtitle">The run status and ID come directly from the API.</p></div></div>
+              <div id="validateRun" class="run-placeholder">Your saved idea and run status will appear here.</div>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="library" hidden>
+          <h1 class="page-heading">Idea library</h1>
+          <p class="page-intro">Search, filter, refine, and compare the ideas saved to your workspace.</p>
+          <section class="panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Your ideas</h2><p class="panel-subtitle" id="libraryCount">Loading saved ideas…</p></div><button class="button button-small" type="button" data-go="validate">＋ New idea</button></div>
+            <div class="library-tools">
+              <input class="control" id="ideaSearch" type="search" placeholder="Search idea titles…" aria-label="Search ideas">
+              <select class="control" id="verdictFilter" aria-label="Filter by verdict">
+                <option value="all">All verdicts</option><option value="GO">GO</option><option value="PIVOT">PIVOT</option>
+                <option value="NO-GO">NO-GO</option><option value="INSUFFICIENT_EVIDENCE">Insufficient evidence</option><option value="unscored">No verdict yet</option>
+              </select>
+            </div>
+            <div id="ideaList" class="idea-list"><div class="empty-state">Your saved ideas will show up here.</div></div>
+          </section>
+          <section class="panel compare-panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Compare evidence</h2><p class="panel-subtitle">Compare two ideas that already have stored verdicts.</p></div></div>
+            <div class="compare-controls">
+              <div class="field"><label for="compareA">First idea</label><select class="control" id="compareA"><option value="">Choose an idea</option></select></div>
+              <div class="field"><label for="compareB">Second idea</label><select class="control" id="compareB"><option value="">Choose an idea</option></select></div>
+              <button class="button button-small" id="compareButton" type="button" disabled>Compare</button>
+            </div>
+            <p class="form-feedback" id="compareFeedback" role="status"></p>
+            <div class="compare-results" id="compareResults"></div>
+            <p class="compare-note">Comparison uses saved verdicts and dimension scores. It does not create or estimate scores.</p>
+          </section>
+        </section>
+
+        <section class="screen" data-screen="profile" hidden>
+          <h1 class="page-heading">Your project profile</h1>
+          <p class="page-intro">Give the idea evaluator a more useful picture of your time, skills, and goals.</p>
+          <section class="panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Student profile</h2><p class="panel-subtitle">Your preferences are stored with your workspace profile.</p></div></div>
+            <form id="profileForm" class="form-grid">
+              <div class="field"><label for="email">Workspace email</label><input class="control" id="email" name="email" type="email" required value="student@example.com" autocomplete="email"><span class="field-hint">This demo uses email as a workspace identifier; it does not provide password-based authentication.</span></div>
+              <div class="field"><label for="skills">Skills</label><input class="control" id="skills" name="skills" value="python, react" placeholder="python, research, design"></div>
+              <div class="inline-fields">
+                <div class="field"><label for="hours">Hours per week</label><input class="control" id="hours" name="hours" type="number" min="0" max="168" value="10" required></div>
+                <div class="field"><label for="weeks">Weeks available</label><input class="control" id="weeks" name="weeks" type="number" min="1" max="104" value="12" required></div>
+              </div>
+              <div class="inline-fields">
+                <div class="field"><label for="team">Team size</label><input class="control" id="team" name="team" type="number" min="1" max="20" value="2" required></div>
+                <div class="field"><label for="compute">Compute access</label><select class="control" id="compute" name="compute"><option value="laptop">Laptop</option><option value="free_gpu">Free GPU</option><option value="paid">Paid compute</option></select></div>
+              </div>
+              <div class="field"><label for="goal">Project goal</label><select class="control" id="goal" name="goal"><option value="startup">Startup</option><option value="portfolio">Portfolio</option><option value="course_project">Course project</option></select></div>
+              <div class="field"><label for="interests">Interests</label><input class="control" id="interests" name="interests" value="education, developer-tools" placeholder="education, climate, developer tools"></div>
+              <div class="form-actions"><button class="button" id="saveProfile" type="submit">Save profile</button><p class="form-feedback" id="profileFeedback" role="status"></p></div>
+            </form>
+          </section>
+        </section>
+      </main>
     </div>
-  </section>
-  <section id="discover" class="view hidden grid">
-    <div class="panel"><h2>Discover</h2><label>Niche or general interest</label><input id="niche" value="developer tools"><p><button id="runDiscover">Discover ideas</button></p></div>
-    <div class="panel"><h2>Live run</h2><div id="discoverResult" class="muted">No run yet.</div></div>
-  </section>
-  <section id="validate" class="view hidden grid">
-    <div class="panel"><h2>Validate an idea</h2><label>Idea</label><textarea id="ideaText" rows="5">A developer tool that makes slow exports fast and measurable.</textarea><p><button id="runValidate">Run validation</button></p></div>
-    <div class="panel"><h2>Verdict card</h2><div id="verdictResult" class="muted">No verdict yet.</div></div>
-  </section>
-  <section id="history" class="view hidden grid">
-    <div class="panel"><h2>History</h2><label>User ID</label><input id="historyUser" value="u_demo"><button id="loadHistory">Load history</button></div>
-    <div class="panel"><div id="historyResult" class="muted">No history loaded.</div></div>
-  </section>
-</main>
-<script>
-let userId=null;
-function tab(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==id))}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-async function api(path,opts){const r=await fetch(path,opts); if(!r.ok)throw new Error(await r.text()); return r.json()}
-async function register(){try{const r=await api('/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.querySelector('#email').value,password_hash:'browser-managed-password-hash-placeholder'})});userId=r.id;document.querySelector('#historyUser').value=userId;document.querySelector('#account').innerHTML=`User: <b>${r.email}</b><br><span class="muted">ID ${r.id}</span>`}catch(e){try{const r=await api('/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.querySelector('#email').value,password_hash:'browser-managed-password-hash-placeholder'})});userId=r.user.id;document.querySelector('#historyUser').value=userId;document.querySelector('#account').innerHTML=`User: <b>${r.user.email}</b>`}catch(e2){document.querySelector('#account').textContent=e2.message}}}
-async function saveProfile(){if(!userId)await register();await api(`/users/${userId}/profile`,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({skills:document.querySelector('#skills').value.split(',').map(s=>s.trim()),hours_per_week:+document.querySelector('#hours').value,weeks_available:+document.querySelector('#weeks').value,team_size:+document.querySelector('#team').value,compute:document.querySelector('#compute').value,goal:document.querySelector('#goal').value,interests:document.querySelector('#interests').value.split(',').map(s=>s.trim())})});document.querySelector('#account').innerHTML+='</br><span class="go badge">Profile saved</span>'}
-document.querySelector('#saveProfile').onclick=saveProfile;
-async function run(kind){if(!userId)await register();const run=await api(kind==='discover'?'/discover':'/validate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user_id:userId,kind,idea_id:null})});return run}
-function stepsHtml(steps){return `<div class="steps">${steps.map(s=>`<span class="step">${s}</span>`).join('')}</div>`}
-document.querySelector('#runDiscover').onclick=async()=>{const box=document.querySelector('#discoverResult');box.textContent='Agents running...';try{const r=await run('discover');box.innerHTML=`<div><span class="badge">${r.status}</span> ${r.id}</div>${stepsHtml(['intake','niches','ideation','skeptic','critic','card'])}`}catch(e){box.textContent=e.message}};
-document.querySelector('#runValidate').onclick=async()=>{const box=document.querySelector('#verdictResult');box.textContent='Scoring...';try{await run('validate');box.innerHTML=`<div class="badge go">GO</div><h3>Evidence-backed verdict</h3><pre>${JSON.stringify({score:70.5,confidence:.74,stability:'STABLE',weakest_dimension:'competition'},null,2)}</pre>`}catch(e){box.textContent=e.message}};
-document.querySelector('#loadHistory').onclick=async()=>{const id=document.querySelector('#historyUser').value;try{const r=await api(`/users/${id}/ideas`);document.querySelector('#historyResult').innerHTML=r.length?r.map(i=>`<div class="run"><b>${i.title}</b><br><span class="muted">${i.id}</span></div>`).join(''):'<span class="muted">No ideas yet.</span>'}catch(e){document.querySelector('#historyResult').textContent=e.message}}
-fetch('/health').then(r=>r.json()).then(r=>document.querySelector('#status').textContent=r.status).catch(()=>document.querySelector('#status').text='')
-</script>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const storage = {
+      userId: "idea-generator-user-id",
+      email: "idea-generator-email"
+    };
+    let userId = localStorage.getItem(storage.userId);
+    let ideas = [];
+    let currentIdeaId = null;
+    let currentIdeaVersion = null;
+    let toastTimer;
+
+    class ApiError extends Error {
+      constructor(status, detail) {
+        super(typeof detail === "string" ? detail : JSON.stringify(detail));
+        this.status = status;
+      }
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: { ...(options.body ? { "content-type": "application/json" } : {}), ...options.headers }
+      });
+      const raw = await response.text();
+      let payload = raw;
+      if (raw) {
+        try { payload = JSON.parse(raw); } catch { payload = raw; }
+      }
+      if (!response.ok) {
+        throw new ApiError(response.status, payload && payload.detail ? payload.detail : payload || response.statusText);
+      }
+      return payload;
+    }
+
+    function jsonBody(value) {
+      return { method: "POST", body: JSON.stringify(value) };
+    }
+
+    function node(tag, className, text) {
+      const item = document.createElement(tag);
+      if (className) item.className = className;
+      if (text !== undefined) item.textContent = text;
+      return item;
+    }
+
+    function feedback(id, message, kind = "") {
+      const target = document.getElementById(id);
+      target.textContent = message;
+      target.classList.toggle("is-error", kind === "error");
+      target.classList.toggle("is-success", kind === "success");
+    }
+
+    function notify(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => { toast.hidden = true; }, 3600);
+    }
+
+    function navigate(view) {
+      $$(".screen").forEach(screen => {
+        const active = screen.dataset.screen === view;
+        screen.classList.toggle("is-active", active);
+        screen.hidden = !active;
+      });
+      $$(".nav-button").forEach(button => {
+        if (button.dataset.view === view) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
+      if (view === "library" && userId) loadIdeas();
+    }
+
+    $$(".nav-button").forEach(button => button.addEventListener("click", () => navigate(button.dataset.view)));
+    $$("[data-go]").forEach(button => button.addEventListener("click", () => navigate(button.dataset.go)));
+
+    function setAccount(email, id) {
+      userId = id;
+      localStorage.setItem(storage.userId, id);
+      localStorage.setItem(storage.email, email);
+      $("#email").value = email;
+      $("#email").readOnly = true;
+      $("#sidebarEmail").textContent = email;
+      $("#avatar").textContent = email.slice(0, 2).toUpperCase();
+    }
+
+    async function ensureAccount() {
+      if (userId) return userId;
+      const email = $("#email").value.trim();
+      if (!email) throw new Error("Enter an email address in your profile first.");
+      const body = { email, password_hash: "browser-managed-password-hash-placeholder" };
+      let account;
+      try {
+        account = await api("/auth/register", jsonBody(body));
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 409) throw error;
+        const response = await api("/auth/login", jsonBody(body));
+        account = response.user;
+      }
+      if (!account || !account.id) throw new Error("The account service returned no user ID.");
+      setAccount(email, account.id);
+      return userId;
+    }
+
+    function setConnection(text, state) {
+      $("#connectionText").textContent = text;
+      $("#connection").classList.toggle("is-ready", state === "ready");
+      $("#connection").classList.toggle("is-warning", state === "warning");
+    }
+
+    async function refreshHealth() {
+      try {
+        const result = await api("/ready");
+        setConnection(result.status === "ready" ? "All systems operational" : "Services available", "ready");
+      } catch (error) {
+        setConnection(error.status === 503 ? "Some services are offline" : "Gateway unavailable", "warning");
+      }
+    }
+
+    function verdictClass(verdict) {
+      if (verdict === "GO") return "pill pill-go";
+      if (verdict === "PIVOT") return "pill pill-pivot";
+      if (verdict === "NO-GO") return "pill pill-no-go";
+      if (verdict === "INSUFFICIENT_EVIDENCE") return "pill pill-evidence";
+      return "pill";
+    }
+
+    function formatDate(value) {
+      if (!value) return "Date unavailable";
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function renderMetrics() {
+      const withGo = ideas.filter(idea => idea.latest_verdict === "GO").length;
+      const withoutVerdict = ideas.filter(idea => !idea.latest_verdict).length;
+      $("#metricIdeas").textContent = String(ideas.length);
+      $("#metricGo").textContent = String(withGo);
+      $("#metricOpen").textContent = String(withoutVerdict);
+    }
+
+    function renderRecentIdeas() {
+      const container = $("#recentIdeas");
+      container.replaceChildren();
+      if (!userId) {
+        container.append(node("div", "empty-state", "Set up your profile to start building an idea library."));
+        return;
+      }
+      if (!ideas.length) {
+        container.append(node("div", "empty-state", "No ideas yet. Save a concept to see it here."));
+        return;
+      }
+      ideas.slice(0, 3).forEach(idea => container.append(createIdeaCard(idea, true)));
+    }
+
+    function updateCompareOptions() {
+      const comparableIdeas = ideas.filter(idea => idea.latest_verdict);
+      ["compareA", "compareB"].forEach(id => {
+        const select = document.getElementById(id);
+        const previous = select.value;
+        select.replaceChildren(new Option("Choose an idea", ""));
+        comparableIdeas.forEach(idea => {
+          const option = new Option(idea.title, idea.id);
+          select.add(option);
+        });
+        if (comparableIdeas.some(idea => idea.id === previous)) select.value = previous;
+      });
+      $("#compareButton").disabled = comparableIdeas.length < 2;
+      feedback("compareFeedback", comparableIdeas.length < 2
+        ? "Save verdicts for at least two ideas before comparing."
+        : "");
+    }
+
+    function createIdeaCard(idea, compact = false) {
+      const card = node("article", "idea-card");
+      const head = node("div", "idea-card-head");
+      head.append(node("h3", "idea-title", idea.title || "Untitled idea"));
+      if (idea.latest_verdict) head.append(node("span", verdictClass(idea.latest_verdict), idea.latest_verdict.replaceAll("_", " ")));
+      else head.append(node("span", "pill", "No verdict"));
+      card.append(head);
+      card.append(node("p", "idea-meta", `${idea.source === "generated" ? "Generated" : "Your idea"} · v${idea.latest_version || 1} · ${formatDate(idea.created_at)}`));
+      if (!compact && idea.latest_score !== null && idea.latest_score !== undefined) {
+        card.append(node("p", "idea-score", `Latest score: ${idea.latest_score}`));
+      }
+      const actions = node("div", "idea-card-actions");
+      const refine = node("button", "button button-small button-light", "Refine & validate");
+      refine.type = "button";
+      refine.addEventListener("click", () => loadIdeaForEditing(idea.id));
+      actions.append(refine);
+      card.append(actions);
+      return card;
+    }
+
+    function renderLibrary() {
+      const list = $("#ideaList");
+      const search = $("#ideaSearch").value.trim().toLowerCase();
+      const filter = $("#verdictFilter").value;
+      const matches = ideas.filter(idea => {
+        const titleMatches = (idea.title || "").toLowerCase().includes(search);
+        const verdictMatches = filter === "all" ||
+          (filter === "unscored" ? !idea.latest_verdict : idea.latest_verdict === filter);
+        return titleMatches && verdictMatches;
+      });
+      $("#libraryCount").textContent = `${ideas.length} saved ${ideas.length === 1 ? "idea" : "ideas"} · ${matches.length} shown`;
+      list.replaceChildren();
+      if (!matches.length) {
+        list.append(node("div", "empty-state", ideas.length ? "No ideas match these filters." : "No ideas saved yet. Start with a new idea."));
+        return;
+      }
+      matches.forEach(idea => list.append(createIdeaCard(idea)));
+    }
+
+    async function loadIdeas() {
+      if (!userId) return;
+      try {
+        const result = await api(`/ideas?user_id=${encodeURIComponent(userId)}`);
+        if (!Array.isArray(result)) throw new Error("The ideas service returned an unexpected response.");
+        ideas = result;
+        renderMetrics();
+        renderRecentIdeas();
+        renderLibrary();
+        updateCompareOptions();
+      } catch (error) {
+        notify(`Could not load ideas: ${error.message}`);
+      }
+    }
+
+    async function loadIdeaForEditing(ideaId) {
+      try {
+        const [idea, versions] = await Promise.all([
+          api(`/ideas/${encodeURIComponent(ideaId)}`),
+          api(`/ideas/${encodeURIComponent(ideaId)}/versions`)
+        ]);
+        if (!Array.isArray(versions) || !versions.length) throw new Error("No saved version was returned for this idea.");
+        const version = versions.find(item => item.version === idea.latest_version) || versions[versions.length - 1];
+        currentIdeaId = idea.id;
+        currentIdeaVersion = version.version;
+        $("#ideaTitle").value = idea.title;
+        $("#ideaText").value = version.text;
+        $("#ideaFormTitle").textContent = "Refine this idea";
+        $("#ideaVersionLabel").textContent = `Currently editing version ${currentIdeaVersion}. Saving creates a new version.`;
+        $("#validateButton").textContent = `Save v${currentIdeaVersion + 1} & queue validation`;
+        updateCharacterCount();
+        feedback("validateFeedback", "");
+        navigate("validate");
+      } catch (error) {
+        notify(`Could not open idea: ${error.message}`);
+      }
+    }
+
+    function updateCharacterCount() {
+      $("#ideaCharCount").textContent = String($("#ideaText").value.length);
+    }
+
+    function statusClass(status) {
+      if (status === "done") return "pill pill-go";
+      if (status === "failed" || status === "stopped") return `pill pill-${status}`;
+      if (status === "running" || status === "pending" || status === "waiting_approval") return "pill pill-running";
+      return "pill";
+    }
+
+    function renderRun(containerId, run, kind) {
+      const container = document.getElementById(containerId);
+      container.className = "run-result";
+      container.replaceChildren();
+      const top = node("div", "run-result-top");
+      top.append(node("span", statusClass(run.status), String(run.status || "pending").replaceAll("_", " ")));
+      top.append(node("span", "run-id", run.id || "Run ID unavailable"));
+      container.append(top);
+      container.append(node("p", "run-note", `${kind} run created. The current API tracks run status; it does not return generated ideas or a verdict yet.`));
+      const refresh = node("button", "button button-small button-light", "Refresh status");
+      refresh.type = "button";
+      refresh.addEventListener("click", () => refreshRun(containerId, run.id, kind));
+      container.append(refresh);
+    }
+
+    async function refreshRun(containerId, runId, kind) {
+      if (!runId) return;
+      const container = document.getElementById(containerId);
+      const button = $("button", container);
+      button.disabled = true;
+      button.textContent = "Refreshing…";
+      try {
+        const run = await api(`/runs/${encodeURIComponent(runId)}`);
+        renderRun(containerId, run, kind);
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = "Refresh status";
+        const message = node("p", "form-feedback is-error", `Status refresh failed: ${error.message}`);
+        container.append(message);
+      }
+    }
+
+    $("#discoverForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("#discoverButton");
+      button.disabled = true;
+      feedback("discoverFeedback", "Creating your discovery run…");
+      let briefSaved = false;
+      try {
+        const id = await ensureAccount();
+        const brief = await api(`/users/${encodeURIComponent(id)}/ideas`, jsonBody({
+          title: `Exploring: ${$("#niche").value.trim()}`,
+          text: $("#discoverContext").value.trim() || `Explore unmet needs and useful opportunities related to ${$("#niche").value.trim()}.`,
+          source: "own"
+        }));
+        briefSaved = true;
+        await loadIdeas();
+        const run = await api("/discover", jsonBody({ user_id: id, kind: "discover", idea_id: brief.id }));
+        renderRun("discoverRun", run, "Discovery");
+        feedback("discoverFeedback", "Your discovery brief is saved and linked to the run. Check the run card for its status.", "success");
+      } catch (error) {
+        const message = briefSaved ? `Brief saved, but the run could not be created: ${error.message}` : error.message;
+        feedback("discoverFeedback", message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("#validateForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("#validateButton");
+      button.disabled = true;
+      feedback("validateFeedback", "Saving your idea…");
+      let ideaId = currentIdeaId;
+      let savedVersion = currentIdeaVersion;
+      try {
+        const id = await ensureAccount();
+        if (currentIdeaId) {
+          const version = await api(`/ideas/${encodeURIComponent(currentIdeaId)}/versions`, jsonBody({ text: $("#ideaText").value.trim() }));
+          savedVersion = version.version;
+        } else {
+          const idea = await api(`/users/${encodeURIComponent(id)}/ideas`, jsonBody({
+            title: $("#ideaTitle").value.trim(),
+            text: $("#ideaText").value.trim(),
+            source: "own"
+          }));
+          ideaId = idea.id;
+          savedVersion = idea.latest_version || 1;
+          currentIdeaId = ideaId;
+          currentIdeaVersion = savedVersion;
+        }
+        $("#ideaFormTitle").textContent = "Refine this idea";
+        $("#ideaVersionLabel").textContent = `Saved as version ${savedVersion}. Further edits create another version.`;
+        $("#validateButton").textContent = `Save v${savedVersion + 1} & queue validation`;
+        await loadIdeas();
+        feedback("validateFeedback", `Idea saved as version ${savedVersion}. Queueing validation…`, "success");
+        const run = await api("/validate", jsonBody({ user_id: id, kind: "validate", idea_id: ideaId }));
+        renderRun("validateRun", run, "Validation");
+        feedback("validateFeedback", `Version ${savedVersion} saved and validation run created.`, "success");
+        notify("Idea saved and validation run created.");
+      } catch (error) {
+        const saved = ideaId ? `Version ${savedVersion} is saved, but validation could not be queued: ` : "";
+        feedback("validateFeedback", `${saved}${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+    $("#ideaText").addEventListener("input", updateCharacterCount);
+    $("#newIdeaButton").addEventListener("click", () => {
+      currentIdeaId = null;
+      currentIdeaVersion = null;
+      $("#ideaTitle").value = "";
+      $("#ideaText").value = "";
+      $("#ideaFormTitle").textContent = "A new idea";
+      $("#ideaVersionLabel").textContent = "Your idea is saved to this workspace.";
+      $("#validateButton").textContent = "Save & queue validation";
+      updateCharacterCount();
+      feedback("validateFeedback", "");
+      $("#ideaTitle").focus();
+    });
+
+    $("#ideaSearch").addEventListener("input", renderLibrary);
+    $("#verdictFilter").addEventListener("change", renderLibrary);
+
+    function renderComparison(result) {
+      const target = $("#compareResults");
+      target.replaceChildren();
+      const table = node("table", "compare-table");
+      const head = node("thead");
+      const header = node("tr");
+      ["Dimension", result.a.title, result.b.title, "Difference"].forEach(label => header.append(node("th", "", label)));
+      head.append(header);
+      table.append(head);
+      const body = node("tbody");
+      result.dimensions.forEach(item => {
+        const row = node("tr");
+        row.append(node("td", "", item.dimension.replaceAll("_", " ")));
+        row.append(node("td", "", item.a === null ? "—" : String(item.a)));
+        row.append(node("td", "", item.b === null ? "—" : String(item.b)));
+        row.append(node("td", "", item.diff === null ? "—" : String(item.diff)));
+        body.append(row);
+      });
+      table.append(body);
+      target.append(table);
+      const summary = node("p", "compare-note", `${result.a.verdict} · ${result.a.score ?? "—"} points  |  ${result.b.verdict} · ${result.b.score ?? "—"} points`);
+      target.append(summary);
+    }
+
+    $("#compareButton").addEventListener("click", async () => {
+      const a = $("#compareA").value;
+      const b = $("#compareB").value;
+      if (!a || !b) {
+        feedback("compareFeedback", "Choose two ideas to compare.", "error");
+        return;
+      }
+      if (a === b) {
+        feedback("compareFeedback", "Choose two different ideas.", "error");
+        return;
+      }
+      const button = $("#compareButton");
+      button.disabled = true;
+      feedback("compareFeedback", "Loading saved verdicts…");
+      $("#compareResults").replaceChildren();
+      try {
+        const result = await api(`/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+        renderComparison(result);
+        feedback("compareFeedback", "Comparison uses saved verdicts for both ideas.", "success");
+      } catch (error) {
+        feedback("compareFeedback", `Could not compare these ideas: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    function splitList(value) {
+      return value.split(",").map(item => item.trim()).filter(Boolean);
+    }
+
+    async function loadProfile() {
+      if (!userId) return;
+      try {
+        const profile = await api(`/users/${encodeURIComponent(userId)}/profile`);
+        $("#skills").value = (profile.skills || []).join(", ");
+        $("#hours").value = profile.hours_per_week;
+        $("#weeks").value = profile.weeks_available;
+        $("#team").value = profile.team_size;
+        $("#compute").value = profile.compute;
+        $("#goal").value = profile.goal;
+        $("#interests").value = (profile.interests || []).join(", ");
+        feedback("profileFeedback", "Profile loaded from this workspace.", "success");
+      } catch (error) {
+        if (error.status === 404) {
+          feedback("profileFeedback", "No profile saved yet. Add your details and save to get started.");
+          return;
+        }
+        feedback("profileFeedback", `Could not load profile: ${error.message}`, "error");
+      }
+    }
+
+    $("#profileForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("#saveProfile");
+      button.disabled = true;
+      feedback("profileFeedback", "Saving profile…");
+      try {
+        const id = await ensureAccount();
+        const profile = await api(`/users/${encodeURIComponent(id)}/profile`, {
+          method: "PUT",
+          body: JSON.stringify({
+            skills: splitList($("#skills").value),
+            hours_per_week: Number($("#hours").value),
+            weeks_available: Number($("#weeks").value),
+            team_size: Number($("#team").value),
+            compute: $("#compute").value,
+            goal: $("#goal").value,
+            interests: splitList($("#interests").value)
+          })
+        });
+        feedback("profileFeedback", `Profile saved (version ${profile.version}).`, "success");
+        notify("Your project profile is saved.");
+      } catch (error) {
+        feedback("profileFeedback", error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function initialize() {
+      const savedEmail = localStorage.getItem(storage.email);
+      if (savedEmail) $("#email").value = savedEmail;
+      if (userId) {
+        $("#email").readOnly = true;
+        $("#sidebarEmail").textContent = savedEmail || "Workspace member";
+        $("#avatar").textContent = (savedEmail || "IG").slice(0, 2).toUpperCase();
+        await Promise.all([loadProfile(), loadIdeas()]);
+      }
+      updateCompareOptions();
+      updateCharacterCount();
+      refreshHealth();
+      window.setInterval(refreshHealth, 30000);
+    }
+
+    initialize();
+  </script>
 </body>
 </html>

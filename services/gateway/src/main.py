@@ -1,6 +1,6 @@
 """M1 gateway: authentication, runs, profiles, history and live run status."""
 import os
-from typing import Optional
+from typing import Literal, Optional
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -28,6 +28,16 @@ class ProfileIn(BaseModel):
     compute: str
     goal: str
     interests: list[str] = Field(default_factory=list)
+
+
+class IdeaIn(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    text: str = Field(min_length=1, max_length=20000)
+    source: Literal["own", "generated"] = "own"
+
+
+class VersionIn(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
 
 
 class RunIn(BaseModel):
@@ -111,6 +121,11 @@ def put_profile(user_id: str, body: ProfileIn):
     return proxy("PUT", STORE + f"/users/{user_id}/profile", json=body.model_dump())
 
 
+@app.post("/users/{user_id}/ideas", status_code=201)
+def create_idea(user_id: str, body: IdeaIn):
+    return proxy("POST", STORE + f"/users/{user_id}/ideas", json=body.model_dump())
+
+
 @app.post("/discover", status_code=201)
 @app.post("/validate", status_code=201)
 def start_run(body: RunIn):
@@ -146,6 +161,21 @@ def ideas(user_id: str):
     return proxy("GET", STORE + f"/users/{user_id}/ideas")
 
 
+@app.get("/ideas/{idea_id}")
+def get_idea(idea_id: str):
+    return proxy("GET", STORE + f"/ideas/{idea_id}")
+
+
+@app.post("/ideas/{idea_id}/versions", status_code=201)
+def add_idea_version(idea_id: str, body: VersionIn):
+    return proxy("POST", STORE + f"/ideas/{idea_id}/versions", json=body.model_dump())
+
+
 @app.get("/ideas/{idea_id}/versions")
 def versions(idea_id: str):
     return proxy("GET", STORE + f"/ideas/{idea_id}/versions")
+
+
+@app.get("/compare")
+def compare_ideas(a: str, b: str):
+    return proxy("GET", STORE + "/compare", params={"a": a, "b": b})

@@ -17,6 +17,8 @@ with evidence. See the course description and guide for the full spec (modules M
     docker compose up --build
 
 Open the web UI at http://localhost:8000.
+The workspace includes profile setup, idea capture and versioning, run-status
+tracking, searchable idea history, and side-by-side comparison of saved verdicts.
 Service ports are: store :8002, tools :8005, verdict :8004, orchestrator :8001,
 knowledge base :8003, niches :8006, ideation :8007, scorer :8008,
 model server :8009, critic :8010 and AgenticOps :8011.
