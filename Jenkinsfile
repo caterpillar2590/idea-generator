@@ -12,6 +12,8 @@ pipeline {
     IMAGE_PREFIX = 'idea-generator'
     GIT_BASH = 'C:\\Program Files\\Git\\bin\\bash.exe'
     COMPOSE_PROJECT_NAME = "idea-generator-ci-${BUILD_NUMBER}"
+    POSTGRES_PASSWORD = 'idea'
+    POSTGRES_DB = 'idea_test'
     TEST_DATABASE_URL = 'postgresql://idea:idea@host.docker.internal:5432/idea_test'
     TEST_REDIS_URL = 'redis://host.docker.internal:6379/15'
   }
@@ -43,8 +45,6 @@ pipeline {
         bat '''
           @echo off
           docker compose up -d --wait postgres redis || exit /b 1
-          docker compose exec -T postgres createdb -U idea idea_test
-          if errorlevel 1 exit /b 1
         '''
       }
     }
