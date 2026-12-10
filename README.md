@@ -37,7 +37,7 @@ for push and pull-request events. The configured Windows agent needs Git for Win
 plugin, and `kubectl`. Python checks run in a Python 3.12 container, and Docker must
 be able to reach local Compose services through `host.docker.internal`. For
 production, use a dedicated agent rather than building on the Jenkins controller.
-Service checks run in three concurrent batches to limit memory use on smaller agents.
+Service checks run sequentially to limit memory use on smaller agents.
 Configure these Jenkins credentials:
 
 - `github-api-token`: GitHub username/password credential used by Branch Source.
