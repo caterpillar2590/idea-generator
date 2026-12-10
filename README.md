@@ -52,6 +52,9 @@ builds run the evaluation job without republishing or redeploying. Ensure the Je
 service account can deploy to the `idea-validator` namespace and the cluster already
 has the `idea-secrets` Secret. A missing credential, secret, or reachable cluster
 fails the corresponding stage explicitly.
+Test dependencies are cached in the Docker volume `idea-generator-pip-cache`, which
+persists across CI runs on that Docker host; service checks remain sequential to
+limit memory use.
 
 ## Deploy to Kubernetes (kind/minikube/k3d with a CNI that enforces NetworkPolicy, e.g. Calico)
     kubectl apply -f k8s/namespace.yaml

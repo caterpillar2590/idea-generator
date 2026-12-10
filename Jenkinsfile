@@ -11,6 +11,7 @@ pipeline {
     REGISTRY = 'docker.io/123ah'
     IMAGE_PREFIX = 'idea-generator'
     GIT_BASH = 'C:\\Program Files\\Git\\bin\\bash.exe'
+    PIP_CACHE_VOLUME = 'idea-generator-pip-cache'
     COMPOSE_PROJECT_NAME = "idea-generator-ci-${BUILD_NUMBER}"
     POSTGRES_PASSWORD = 'idea'
     POSTGRES_DB = 'idea_test'
@@ -59,7 +60,9 @@ pipeline {
             withEnv(["SERVICE=${service}"]) {
               bat '''
                 @echo off
+                echo ==== Testing %SERVICE% ====
                 docker run --rm ^
+                  --mount type=volume,source=%PIP_CACHE_VOLUME%,target=/root/.cache/pip ^
                   -e "TEST_DATABASE_URL=%TEST_DATABASE_URL%" ^
                   -e "TEST_REDIS_URL=%TEST_REDIS_URL%" ^
                   -e "VERDICT_CONFIG=/workspace/config/verdict.json" ^
