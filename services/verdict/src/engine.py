@@ -19,8 +19,8 @@ GO, PIVOT, NO_GO, INSUFFICIENT = "GO", "PIVOT", "NO-GO", "INSUFFICIENT_EVIDENCE"
 
 
 def load_config(path: Optional[str] = None) -> Dict[str, Any]:
-    path = path or os.environ.get("VERDICT_CONFIG", "config/verdict.json")
-    with open(path) as f:
+    config_path = path if path is not None else os.getenv("VERDICT_CONFIG") or "config/verdict.json"
+    with open(config_path) as f:
         return json.load(f)
 
 

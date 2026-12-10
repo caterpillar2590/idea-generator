@@ -13,13 +13,13 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       initContainers:
         - name: migrate          # forward-only migrations; the advisory lock makes two pods safe
-          image: registry/store:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-store:1998e8d
           command: ["python", "-m", "src.migrate"]
           env:
             - { name: DATABASE_URL, valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL } } }
       containers:
         - name: store
-          image: registry/store:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-store:1998e8d
           ports: [{ containerPort: 8000 }]
           env:
             - { name: DATABASE_URL, valueFrom: { secretKeyRef: { name: idea-secrets, key: DATABASE_URL } } }

@@ -10,5 +10,4 @@ spec:
       restartPolicy: Never
       containers:
         - name: evaluation
-          image: registry/verdict:REPLACE_WITH_COMMIT_SHA
-          command: ["python", "-m", "pytest", "-q", "tests"]
+          image: 123ah/idea-generator-eval:1998e8d

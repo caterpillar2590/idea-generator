@@ -5,10 +5,10 @@ services:
     environment:
       POSTGRES_USER: idea
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
-      POSTGRES_DB: idea_validator
+      POSTGRES_DB: ${POSTGRES_DB:-idea_validator}
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
-    healthcheck: { test: ["CMD-SHELL", "pg_isready -U idea -d idea_validator"], interval: 5s, retries: 10 }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U idea -d ${POSTGRES_DB:-idea_validator}"], interval: 5s, retries: 10 }
   redis:
     image: redis:7.4
     ports: ["6379:6379"]

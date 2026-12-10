@@ -10,7 +10,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: gateway
-          image: registry/gateway:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-gateway:1998e8d
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -37,7 +37,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: kb
-          image: registry/kb:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-kb:1998e8d
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -61,7 +61,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: orchestrator
-          image: registry/orchestrator:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-orchestrator:1998e8d
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -85,7 +85,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: niches
-          image: registry/niches:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-niches:1998e8d
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -109,7 +109,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: ideation
-          image: registry/ideation:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-ideation:1998e8d
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -133,7 +133,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: scorer
-          image: registry/scorer:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-scorer:1998e8d
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -157,7 +157,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: model-server
-          image: registry/model-server:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-model-server:1998e8d
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -181,7 +181,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: critic
-          image: registry/critic:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-critic:1998e8d
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }
@@ -205,7 +205,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: agentops
-          image: registry/agentops:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-agentops:1998e8d
           ports: [{ containerPort: 8000 }]
           readinessProbe: { httpGet: { path: /ready, port: 8000 } }
           livenessProbe: { httpGet: { path: /health, port: 8000 } }

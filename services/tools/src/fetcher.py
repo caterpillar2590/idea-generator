@@ -9,7 +9,7 @@ import socket
 import time
 from datetime import datetime, timezone
 from types import SimpleNamespace
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -108,11 +108,13 @@ class Fetcher:
         return resp.status, resp.body.decode("utf-8", "replace")
 
     # ---------- public ----------
-    def resolve(self, connector: Optional[str], params: Dict[str, Any], url: Optional[str]):
+    def resolve(self, connector: Optional[str], params: Dict[str, Any], url: Optional[str]) -> Tuple[str, Dict[str, str]]:
         if connector:
             if connector not in CONNECTORS:
                 raise ToolError("bad_request", f"unknown connector {connector}", 422)
             return CONNECTORS[connector](params)
+        if url is None:
+            raise ToolError("bad_request", "send exactly one of connector or url", 422)
         return url, {}
 
     def fetch(self, connector: Optional[str] = None, params: Optional[Dict[str, Any]] = None,

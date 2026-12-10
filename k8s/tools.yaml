@@ -16,7 +16,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
       containers:
         - name: tools
-          image: registry/tools:REPLACE_WITH_COMMIT_SHA
+          image: 123ah/idea-generator-tools:1998e8d
           ports: [{ containerPort: 8000 }]
           env:
             - { name: TOOLS_CONFIG, value: /config/tools.json }
