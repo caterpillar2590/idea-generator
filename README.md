@@ -30,11 +30,14 @@ Tests (`store` needs Postgres and Redis; URLs are in `services/store/tests/conft
     cd services/store   && python -m pytest -q
 
 ## Jenkins CI/CD
-Run this `Jenkinsfile` from a Linux multibranch Pipeline job with the Pipeline,
-GitHub Branch Source, and Credentials Binding plugins enabled; configure a GitHub
-webhook for push and pull-request events. The agent needs Git, Python 3.12, Docker
-with the Compose plugin, `kubectl`, and permission to use the configured Kubernetes
-cluster. Configure these Jenkins credentials:
+Run this `Jenkinsfile` from a multibranch Pipeline job with the Pipeline, GitHub
+Branch Source, and Credentials Binding plugins enabled; configure a GitHub webhook
+for push and pull-request events. The configured Windows agent needs Git for Windows
+(with Bash at `C:\Program Files\Git\bin\bash.exe`), Docker Desktop with the Compose
+plugin, and `kubectl`. Python checks run in a Python 3.12 container, and Docker must
+be able to reach local Compose services through `host.docker.internal`. For
+production, use a dedicated agent rather than building on the Jenkins controller.
+Configure these Jenkins credentials:
 
 - `dockerhub`: Docker Hub username and access token for publishing images.
 - `idea-validator-kubeconfig`: a secret-file credential containing the deployment kubeconfig.
